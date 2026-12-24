@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SIMPEG ULM — Sistem Informasi Kepegawaian</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['"Plus Jakarta Sans"', 'sans-serif'] },
+          colors: {
+            navy: {
+              950: '#07111f',
+              900: '#0b192c',
+              800: '#10243e',
+              700: '#16325c',
+              600: '#1f4478',
+            },
+            gold: {
+              400: '#e2c27d',
+              500: '#c5a059',
+              600: '#a8833e',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root { --font-scale: 16px; }
+    html { font-size: var(--font-scale); }
+    body { background-color: #f4f6fa; color: #0f172a; }
+    .glass-header {
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .nav-item.active {
+      background: linear-gradient(90deg, rgba(197, 160, 89, 0.22) 0%, rgba(197, 160, 89, 0.04) 100%);
+      border-left: 3px solid #c5a059;
+      color: #e2c27d;
+    }
+    .nav-item {
+      border-left: 3px solid transparent;
+      transition: all 0.2s ease;
+    }
+    .nav-item:hover:not(.active) {
+      background: rgba(255, 255, 255, 0.06);
+      color: #ffffff;
+    }
+    .kpi-card {
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .kpi-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px -8px rgba(11, 25, 44, 0.12);
+    }
+    .mobile-nav-item.active {
+      color: #0b192c;
+      font-weight: 700;
+    }
+    .mobile-nav-item.active .mobile-dot {
+      opacity: 1;
+      transform: scale(1);
+    }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: white; }
+    }
+  </style>
+</head>
+<body class="font-sans antialiased">
+
+  <div class="min-h-screen flex flex-col lg:flex-row">
+
+    <!-- Sidebar Desktop -->
+    <aside class="no-print hidden lg:flex lg:flex-col lg:w-72 lg:fixed lg:inset-y-0 bg-gradient-to-b from-navy-950 via-navy-900 to-navy-800 text-slate-300 shadow-2xl z-30">
+      <div class="px-6 py-6 border-b border-white/10 flex items-center gap-3.5">
+        <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-gold-400 to-gold-600 text-navy-950 font-extrabold text-lg flex items-center justify-center shadow-lg">
+          ULM
+        </div>
+        <div>
+          <h1 class="text-white font-bold text-base tracking-tight leading-tight">SIMPEG ULM</h1>
+          <p class="text-[11px] text-gold-400 font-medium uppercase tracking-wider">Kepegawaian & Pensiun</p>
+        </div>
+      </div>
+
+      <nav class="flex-1 px-3 py-5 space-y-1.5 overflow-y-auto">
+        <button data-tab="dashboard" class="nav-item active w-full flex items-center gap-3 px-4 py-3 rounded-r-xl text-sm font-medium text-left">
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+          <span>Beranda</span>
+        </button>
+
+        <button data-tab="senior" class="nav-item w-full flex items-center justify-between px-4 py-3 rounded-r-xl text-sm font-medium text-left">
+          <span class="flex items-center gap-3">
+            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <span>Usia 50+ & Pensiun</span>
+          </span>
+          <span id="badge-senior-nav" class="px-2 py-0.5 text-[11px] font-bold rounded-full bg-gold-500/20 text-gold-400">16</span>
+        </button>
+
+        <button data-tab="pegawai" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-r-xl text-sm font-medium text-left">
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          <span>Data Pegawai</span>
+        </button>
+
+        <button data-tab="cuti" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-r-xl text-sm font-medium text-left">
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+          <span>Cuti & Surat Tugas</span>
+        </button>
+      </nav>
+
+      <div class="p-4 m-3 rounded-2xl bg-white/5 border border-white/10">
+        <p class="text-[11px] font-semibold text-gold-400 uppercase tracking-wider">Batas Usia Pensiun (BUP)</p>
+        <p class="text-xs text-slate-300 mt-1 mb-2">Sesuaikan acuan BUP untuk seluruh tabel & grafik:</p>
+        <select id="bup-select-sidebar" class="bup-selector w-full rounded-lg bg-navy-950 border border-white/15 text-white text-xs px-3 py-2 focus:outline-none focus:ring-2 focus:ring-gold-500">
+          <option value="58" selected>58 Tahun (Standar Excel)</option>
+          <option value="60">60 Tahun</option>
+          <option value="65">65 Tahun (Dosen Lektor/Kaprodi)</option>
+          <option value="70">70 Tahun (Guru Besar)</option>
+        </select>
+      </div>
+
+      <div class="px-6 py-4 border-t border-white/10 text-[11px] text-slate-400">
+        Data acuan: <span class="text-slate-200 font-medium">24 Des 2026</span><br/>
+        Sumber: Database_Kepegawaian_500_v3.xlsx
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="flex-1 lg:pl-72 flex flex-col min-h-screen pb-20 lg:pb-0">
+
+      <!-- Top Header -->
+      <header class="no-print sticky top-0 z-20 glass-header border-b border-slate-200/80 px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="lg:hidden w-9 h-9 rounded-xl bg-gradient-to-br from-navy-900 to-navy-700 text-gold-400 font-extrabold text-xs flex items-center justify-center shadow">
+            ULM
+          </div>
+          <div>
+            <h2 id="page-title" class="text-base sm:text-lg font-bold text-navy-900 leading-tight">Beranda Kepegawaian</h2>
+            <p class="text-[11px] sm:text-xs text-slate-500">Universitas Lambung Mangkurat &bull; Per 24 Des 2026</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+          <!-- Font Size Controls -->
+          <div class="hidden sm:flex items-center bg-slate-100 rounded-xl p-1 border border-slate-200" title="Atur ukuran teks agar nyaman dibaca">
+            <button onclick="setFontSize('15px', this)" class="font-btn px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-navy-900">A</button>
+            <button onclick="setFontSize('16.5px', this)" class="font-btn px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-navy-900">A+</button>
+            <button onclick="setFontSize('18px', this)" class="font-btn px-2.5 py-1 rounded-lg text-xs font-extrabold text-slate-600 hover:text-navy-900">A++</button>
+          </div>
+
+          <button onclick="resetToExcelData()" class="px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-navy-800 shadow-sm transition flex items-center gap-1.5" title="Kembalikan ke 16 data awal Excel">
+            <svg class="w-4 h-4 text-gold-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+            <span class="hidden sm:inline">Reset Data Excel</span>
+          </button>
+
+          <button onclick="openEmployeeModal()" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-navy-900 to-navy-700 hover:from-navy-800 hover:to-navy-600 text-white text-xs font-semibold shadow-md transition flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-gold-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+            <span>Tambah</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Pages Container -->
+      <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto space-y-6">
+
+        <!-- TAB 1: DASHBOARD -->
+        <section id="tab-dashboard" class="tab-content space-y-6">
+          <!-- Hero Banner -->
+          <div class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-navy-950 via-navy-900 to-navy-700 text-white p-6 sm:p-8 shadow-xl">
+            <div class="absolute -right-12 -top-12 w-56 h-56 rounded-full bg-gold-500/15 blur-2xl"></div>
+            <div class="absolute right-8 bottom-4 w-32 h-32 rounded-full bg-gold-400/10 blur-xl"></div>
+            <div class="relative flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div>
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gold-500/20 text-gold-400 text-xs font-semibold mb-3">
+                  <span class="w-2 h-2 rounded-full bg-gold-400"></span>
+                  Data Aktif: 16 Pegawai Usia 50+ & Pensiun (BUP <span id="hero-bup">58</span> Thn)
+                </span>
+                <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight">Ringkasan Kepegawaian Senior & Pensiun</h2>
+                <p class="text-sm text-slate-300 mt-1.5 max-w-2xl">
+                  Menampilkan pemantauan usia, estimasi pensiun otomatis dari NIP/NIPK & tanggal lahir, serta distribusi unit kerja yang responsif di seluruh perangkat.
+                </p>
+              </div>
+              <div class="flex flex-wrap gap-2.5">
+                <button onclick="switchTab('senior')" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-gold-400 to-gold-600 text-navy-950 font-bold text-xs sm:text-sm shadow-lg hover:brightness-105 transition">
+                  Lihat Daftar 50+ & Pensiun
+                </button>
+                <button onclick="exportCSV('senior')" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-xs sm:text-sm border border-white/15 transition">
+                  Unduh CSV Excel
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- KPI Cards -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="kpi-card bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-slate-500">Total Terdata</span>
+                <span class="w-9 h-9 rounded-xl bg-navy-900/5 text-navy-900 flex items-center justify-center">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                </span>
+              </div>
+              <p id="kpi-total" class="text-3xl font-extrabold text-navy-900 mt-3">16</p>
+              <p class="text-[11px] text-slate-500 mt-1">Dari database Excel (Kontrak)</p>
+            </div>
+
+            <div class="kpi-card bg-white rounded-2xl p-5 border border-rose-200/70 shadow-sm">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-rose-600">Sudah / Masuk Pensiun</span>
+                <span class="w-9 h-9 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
+                </span>
+              </div>
+              <p id="kpi-retired" class="text-3xl font-extrabold text-rose-600 mt-3">6</p>
+              <p class="text-[11px] text-slate-500 mt-1">Sisa masa kerja &le; 0 thn</p>
+            </div>
+
+            <div class="kpi-card bg-white rounded-2xl p-5 border border-amber-200/70 shadow-sm">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-amber-700">Menjelang Pensiun</span>
+                <span class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                </span>
+              </div>
+              <p id="kpi-soon" class="text-3xl font-extrabold text-amber-600 mt-3">1</p>
+              <p class="text-[11px] text-slate-500 mt-1">Sisa 1–2 tahun menuju BUP</p>
+            </div>
+
+            <div class="kpi-card bg-white rounded-2xl p-5 border border-emerald-200/70 shadow-sm">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-emerald-700">Usia 50–56 Thn</span>
+                <span class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                </span>
+              </div>
+              <p id="kpi-senior" class="text-3xl font-extrabold text-emerald-600 mt-3">9</p>
+              <p class="text-[11px] text-slate-500 mt-1">Aktif menuju masa pensiun</p>
+            </div>
+          </div>
+
+          <!-- Charts -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm">
+              <h3 class="text-sm font-bold text-navy-900 mb-1">Distribusi Status Usia 50+ & Pensiun</h3>
+              <p class="text-xs text-slate-500 mb-4">Dihitung otomatis berdasarkan BUP terpilih</p>
+              <div class="h-64 flex items-center justify-center">
+                <canvas id="chartStatus"></canvas>
+              </div>
+            </div>
+            <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm">
+              <h3 class="text-sm font-bold text-navy-900 mb-1">Sebaran per Unit Kerja</h3>
+              <p class="text-xs text-slate-500 mb-4">Jumlah pegawai usia 50+ di tiap unit</p>
+              <div class="h-64">
+                <canvas id="chartUnit"></canvas>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 2: USIA 50+ & PENSIUN -->
+        <section id="tab-senior" class="tab-content hidden space-y-5">
+          <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm space-y-4">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+              <div>
+                <h3 class="text-base font-bold text-navy-900">Monitoring Pegawai Usia 50 Tahun ke Atas & Pensiun</h3>
+                <p class="text-xs text-slate-500">Data bersumber dari <strong>Database_Kepegawaian_500_v3.xlsx</strong> per 24 Desember 2026</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <select class="bup-selector rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-navy-900 focus:outline-none focus:ring-2 focus:ring-gold-500">
+                  <option value="58" selected>BUP: 58 Thn</option>
+                  <option value="60">BUP: 60 Thn</option>
+                  <option value="65">BUP: 65 Thn</option>
+                  <option value="70">BUP: 70 Thn</option>
+                </select>
+                <button onclick="exportCSV('senior')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition">
+                  Ekspor CSV
+                </button>
+              </div>
+            </div>
+
+            <!-- Quick Filter Pills -->
+            <div class="flex flex-wrap gap-2" id="senior-filter-pills">
+              <button data-filter="all" class="filter-pill active px-3.5 py-1.5 rounded-full text-xs font-semibold bg-navy-900 text-white transition">Semua (50+)</button>
+              <button data-filter="retired" class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-rose-50 hover:text-rose-700 transition">Sudah / Memasuki Pensiun (&le; 0 thn)</button>
+              <button data-filter="soon" class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-amber-50 hover:text-amber-700 transition">Menjelang Pensiun (1–2 thn)</button>
+              <button data-filter="senior" class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 transition">Usia 50–56 thn</button>
+            </div>
+
+            <div class="relative">
+              <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/></svg>
+              <input id="search-senior" type="text" placeholder="Cari nama, NIP/NIPK, unit kerja, atau jabatan..." class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-navy-700" />
+            </div>
+          </div>
+
+          <!-- Responsive Table -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead class="bg-navy-900 text-white text-[11px] uppercase tracking-wider">
+                  <tr>
+                    <th class="px-4 py-3.5 font-semibold">No</th>
+                    <th class="px-4 py-3.5 font-semibold">Pegawai & NIP/NIPK</th>
+                    <th class="px-4 py-3.5 font-semibold">Unit Kerja & Jabatan</th>
+                    <th class="px-4 py-3.5 font-semibold">Tgl Lahir</th>
+                    <th class="px-4 py-3.5 font-semibold text-center">Usia</th>
+                    <th class="px-4 py-3.5 font-semibold text-center">Sisa Pensiun</th>
+                    <th class="px-4 py-3.5 font-semibold">Status</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-senior" class="divide-y divide-slate-100 text-sm"></tbody>
+              </table>
+            </div>
+            <div id="empty-senior" class="hidden py-12 text-center text-slate-400 text-sm">
+              Tidak ada pegawai yang cocok dengan filter pencarian.
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 3: DATA PEGAWAI (CRUD) -->
+        <section id="tab-pegawai" class="tab-content hidden space-y-5">
+          <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 class="text-base font-bold text-navy-900">Kelola Data Pegawai (CRUD)</h3>
+              <p class="text-xs text-slate-500">Mendukung validasi NIP/NIPK 18–20 digit & tersimpan otomatis di browser (localStorage)</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="exportCSV('all')" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-navy-900 transition">Ekspor Semua CSV</button>
+              <button onclick="openEmployeeModal()" class="px-3.5 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-semibold transition">+ Tambah Pegawai</button>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+            <div class="p-4 border-b border-slate-100 flex flex-col sm:flex-row gap-3">
+              <input id="search-all" type="text" placeholder="Cari nama atau NIP/NIPK..." class="flex-1 px-4 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-navy-700" />
+              <select id="filter-status-all" class="px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-navy-700">
+                <option value="all">Semua Status Kerja</option>
+                <option value="Kontrak">Kontrak</option>
+                <option value="PNS">PNS</option>
+                <option value="PPPK">PPPK</option>
+              </select>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead class="bg-slate-50 text-slate-600 text-[11px] uppercase tracking-wider border-b border-slate-200">
+                  <tr>
+                    <th class="px-4 py-3 font-semibold">Nama Lengkap</th>
+                    <th class="px-4 py-3 font-semibold">NIP/NIPK</th>
+                    <th class="px-4 py-3 font-semibold">Unit Kerja</th>
+                    <th class="px-4 py-3 font-semibold">Jabatan</th>
+                    <th class="px-4 py-3 font-semibold text-center">Status</th>
+                    <th class="px-4 py-3 font-semibold text-center">Usia</th>
+                    <th class="px-4 py-3 font-semibold text-right">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-all" class="divide-y divide-slate-100 text-sm"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 4: CUTI & SURAT TUGAS -->
+        <section id="tab-cuti" class="tab-content hidden space-y-5">
+          <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm space-y-4">
+            <h3 class="text-base font-bold text-navy-900">Catat Cuti & Surat Tugas</h3>
+            <form id="form-cuti" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Pilih Pegawai</label>
+                <select id="cuti-emp" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:ring-2 focus:ring-navy-700"></select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Jenis</label>
+                <select id="cuti-type" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:ring-2 focus:ring-navy-700">
+                  <option>Cuti Tahunan</option>
+                  <option>Cuti Sakit</option>
+                  <option>Surat Tugas / Dinas</option>
+                  <option>Izin Penting</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">No. Surat (Opsional)</label>
+                <input id="cuti-no" type="text" placeholder="cth: 123/UN8/ST/2026" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-navy-700" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal Mulai</label>
+                <input id="cuti-start" type="date" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-navy-700" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal Selesai</label>
+                <input id="cuti-end" type="date" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-navy-700" />
+              </div>
+              <div class="sm:col-span-2 flex items-end">
+                <button type="submit" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-sm font-semibold transition shadow-sm">
+                  Simpan Catatan
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+            <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between">
+              <h4 class="text-sm font-bold text-navy-900">Riwayat Cuti & Surat Tugas</h4>
+              <span id="cuti-count" class="text-xs font-semibold text-slate-500">0 catatan</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-sm">
+                <thead class="bg-slate-50 text-slate-600 text-[11px] uppercase tracking-wider border-b border-slate-200">
+                  <tr>
+                    <th class="px-4 py-3 font-semibold">Nama Pegawai</th>
+                    <th class="px-4 py-3 font-semibold">Jenis</th>
+                    <th class="px-4 py-3 font-semibold">Periode</th>
+                    <th class="px-4 py-3 font-semibold text-center">Durasi</th>
+                    <th class="px-4 py-3 font-semibold text-right">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-cuti" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+            <div id="empty-cuti" class="py-10 text-center text-slate-400 text-sm">Belum ada catatan cuti atau surat tugas.</div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+
+    <!-- Bottom Navigation (Mobile) -->
+    <nav class="no-print lg:hidden fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur border-t border-slate-200 flex items-center justify-around py-2 z-30 shadow-[0_-4px_16px_rgba(0,0,0,0.06)]">
+      <button data-tab="dashboard" class="mobile-nav-item active flex flex-col items-center gap-0.5 text-[11px] text-slate-500 px-3 py-1">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3"/></svg>
+        <span>Beranda</span>
+        <span class="mobile-dot w-1.5 h-1.5 rounded-full bg-gold-500 opacity-0 transition"></span>
+      </button>
+      <button data-tab="senior" class="mobile-nav-item flex flex-col items-center gap-0.5 text-[11px] text-slate-500 px-3 py-1">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <span>50+ & Pensiun</span>
+        <span class="mobile-dot w-1.5 h-1.5 rounded-full bg-gold-500 opacity-0 transition"></span>
+      </button>
+      <button data-tab="pegawai" class="mobile-nav-item flex flex-col items-center gap-0.5 text-[11px] text-slate-500 px-3 py-1">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        <span>Pegawai</span>
+        <span class="mobile-dot w-1.5 h-1.5 rounded-full bg-gold-500 opacity-0 transition"></span>
+      </button>
+      <button data-tab="cuti" class="mobile-nav-item flex flex-col items-center gap-0.5 text-[11px] text-slate-500 px-3 py-1">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+        <span>Cuti</span>
+        <span class="mobile-dot w-1.5 h-1.5 rounded-full bg-gold-500 opacity-0 transition"></span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Modal Tambah/Edit Pegawai -->
+  <div id="emp-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-navy-950/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-xl overflow-hidden border border-slate-200">
+      <div class="bg-navy-900 px-6 py-4 flex items-center justify-between text-white">
+        <h3 id="modal-title" class="font-bold text-base">Tambah Pegawai Baru</h3>
+        <button onclick="closeEmployeeModal()" class="text-slate-300 hover:text-white text-xl leading-none">&times;</button>
+      </div>
+      <form id="form-emp" class="p-6 space-y-4">
+        <input type="hidden" id="emp-id" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Lengkap</label>
+            <input id="emp-name" required type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-navy-700" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">NIP / NIPK (18–20 digit)</label>
+            <input id="emp-nip" required pattern="[0-9]{18,20}" title="Masukkan 18 sampai 20 digit angka" type="text" placeholder="19680102202601118612" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-mono focus:ring-2 focus:ring-navy-700" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal Lahir</label>
+            <input id="emp-dob" required type="date" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-navy-700" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Unit Kerja</label>
+            <input id="emp-unit" required type="text" placeholder="Fakultas Teknik" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-navy-700" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Jabatan</label>
+            <input id="emp-role" required type="text" placeholder="Tenaga Kependidikan/Admin" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-navy-700" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Status Kerja</label>
+            <select id="emp-status" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:ring-2 focus:ring-navy-700">
+              <option value="Kontrak">Kontrak</option>
+              <option value="PNS">PNS</option>
+              <option value="PPPK">PPPK</option>
+            </select>
+          </div>
+          <div id="age-preview" class="flex items-center px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600">
+            Pratinjau usia muncul otomatis.
+          </div>
+        </div>
+        <div class="pt-3 flex justify-end gap-2.5 border-t border-slate-100">
+          <button type="button" onclick="closeEmployeeModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-sm font-semibold text-slate-600 hover:bg-slate-50">Batal</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-sm font-semibold shadow-sm">Simpan Data</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-24 lg:bottom-6 right-6 z-50 hidden px-4 py-3 rounded-xl bg-navy-900 text-white text-xs font-semibold shadow-xl border border-gold-500/40"></div>
+
+  <script>
+    const REF_DATE = new Date(2026, 11, 24); // 24 Desember 2026
+    const STORAGE_KEY_EMP = 'simpeg_ulm_employees_v3';
+    const STORAGE_KEY_CUTI = 'simpeg_ulm_cuti_v3';
+
+    // 16 Data Pegawai Usia 50+ & Pensiun dari Database_Kepegawaian_500_v3.xlsx
+    const DEFAULT_EMPLOYEES = [
+      { id: '1', name: 'Edi Junaidi', nip: '19551231202601115312', dob: '1955-12-31', unit: 'Kawasan Hutan Dengan Tujuan Khusus (KHDTK)', role: 'Tenaga Kependidikan/Admin', status: 'Kontrak' },
+      { id: '2', name: 'Ady Fitriadi', nip: '19680102202601118612', dob: '1968-02-01', unit: 'Fakultas Teknik', role: 'Tenaga Kependidikan/Admin', status: 'Kontrak' },
+      { id: '3', name: 'Lukita Ardhiya Gentra', nip: '19681211202601118812', dob: '1968-11-12', unit: 'Fakultas Teknik', role: 'Tenaga Kependidikan/Admin', status: 'Kontrak' },
+      { id: '4', name: 'Rafik Nor', nip: '19680607202601118712', dob: '1968-07-06', unit: 'Fakultas Teknik', role: 'Tenaga Kependidikan/Admin', status: 'Kontrak' },
+      { id: '5', name: 'Rahmadi Nofian', nip: '19681125202601119012', dob: '1968-11-25', unit: 'Fakultas Kehutanan', role: 'Tenaga Kependidikan/Admin', status: 'Kontrak' },
+      { id: '6', name: 'drg. Diana Wibowo Sp.ORT.', nip: '19681130202601218912', dob: '1968-11-30', unit: 'Fakultas Kedokteran Gigi', role: 'Tenaga Pendidikan/Dosen', status: 'Kontrak' },
+      { id: '7', name: 'Taufiqurahman', nip: '19690831202604122012', dob: '1969-08-31', unit: 'Biro Keuangan dan Umum', role: 'Pengemudi Pimpinan', status: 'Kontrak' },
+      { id: '8', name: 'Sri Hidayah, S.Pd, M.Sc', nip: '19720523202601220711', dob: '1972-05-23', unit: 'Fakultas Ilmu Sosial dan Ilmu Politik', role: 'Tenaga Pendidik/Dosen', status: 'Kontrak' },
+      { id: '9', name: 'Teguh Mulyawan', nip: '19720625202604121912', dob: '1972-06-25', unit: 'Biro Keuangan dan Umum', role: 'Penjaga Wisma Adaro', status: 'Kontrak' },
+      { id: '10', name: 'Hidup wijaya', nip: '19730313202601113512', dob: '1973-03-13', unit: 'Biro Keuangan dan Umum', role: 'Pengemudi', status: 'Kontrak' },
+      { id: '11', name: 'Muhammad Alan HR', nip: '19730505202601102312', dob: '1973-05-05', unit: 'Biro Keuangan dan Umum', role: 'Tenaga Kependidikan/Admin', status: 'Kontrak' },
+      { id: '12', name: 'Siti Rahmina', nip: '19731110202601201812', dob: '1973-10-11', unit: 'Fakultas Pertanian', role: 'Tenaga Kependidikan/Admin', status: 'Kontrak' },
+      { id: '13', name: 'Tajuddin Noor', nip: '19730105202601101712', dob: '1973-05-01', unit: 'Fakultas Pertanian', role: 'Tenaga Kependidikan/Admin', status: 'Kontrak' },
+      { id: '14', name: 'Wahyuni', nip: '19750405202601101912', dob: '1975-05-04', unit: 'Fakultas Kedokteran dan Ilmu Kesehatan', role: 'Tenaga Kependidikan/Admin', status: 'Kontrak' },
+      { id: '15', name: 'Ahmad Salim', nip: '19761217202601102012', dob: '1976-12-17', unit: 'Fakultas Pertanian', role: 'Tenaga Kependidikan/Admin', status: 'Kontrak' },
+      { id: '16', name: 'Hasbullah', nip: '19760416202601101612', dob: '1976-04-16', unit: 'Biro Keuangan dan Umum', role: 'Tenaga Kependidikan/Admin', status: 'Kontrak' }
+    ];
+
+    let employees = JSON.parse(localStorage.getItem(STORAGE_KEY_EMP)) || [...DEFAULT_EMPLOYEES];
+    let cutiList = JSON.parse(localStorage.getItem(STORAGE_KEY_CUTI)) || [];
+    let currentBUP = 58;
+    let seniorFilter = 'all';
+    let chartStatus = null;
+    let chartUnit = null;
+
+    function calcAge(dobStr) {
+      if (!dobStr) return 0;
+      const [y, m, d] = dobStr.split('-').map(Number);
+      let age = REF_DATE.getFullYear() - y;
+      if (REF_DATE.getMonth() + 1 < m || (REF_DATE.getMonth() + 1 === m && REF_DATE.getDate() < d)) {
+        age--;
+      }
+      return age;
+    }
+
+    function formatDateID(dobStr) {
+      if (!dobStr) return '-';
+      const [y, m, d] = dobStr.split('-');
+      return `${d}/${m}/${y}`;
+    }
+
+    function getStatusInfo(rem) {
+      if (rem <= 0) return { key: 'retired', label: rem < 0 ? 'Lewat BUP' : 'Pensiun Tahun Ini', cls: 'bg-rose-100 text-rose-700 border-rose-200' };
+      if (rem <= 2) return { key: 'soon', label: 'Menjelang Pensiun', cls: 'bg-amber-100 text-amber-800 border-amber-200' };
+      return { key: 'senior', label: 'Aktif (50+)', cls: 'bg-emerald-100 text-emerald-700 border-emerald-200' };
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 2600);
+    }
+
+    function setFontSize(size) {
+      document.documentElement.style.setProperty('--font-scale', size);
+    }
+
+    function saveData() {
+      localStorage.setItem(STORAGE_KEY_EMP, JSON.stringify(employees));
+      localStorage.setItem(STORAGE_KEY_CUTI, JSON.stringify(cutiList));
+    }
+
+    function resetToExcelData() {
+      if (confirm('Kembalikan data pegawai ke 16 data awal dari Database_Kepegawaian_500_v3.xlsx?')) {
+        employees = [...DEFAULT_EMPLOYEES];
+        saveData();
+        renderAll();
+        showToast('Data dikembalikan ke 16 pegawai Excel.');
+      }
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+      document.getElementById(`tab-${tab}`).classList.remove('hidden');
+
+      document.querySelectorAll('[data-tab]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tab);
+      });
+
+      const titles = {
+        dashboard: 'Beranda Kepegawaian',
+        senior: 'Pegawai Usia 50+ & Pensiun',
+        pegawai: 'Data Pegawai',
+        cuti: 'Cuti & Surat Tugas'
+      };
+      document.getElementById('page-title').textContent = titles[tab] || 'SIMPEG ULM';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.querySelectorAll('[data-tab]').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    document.querySelectorAll('.bup-selector').forEach(sel => {
+      sel.addEventListener('change', (e) => {
+        currentBUP = Number(e.target.value);
+        document.querySelectorAll('.bup-selector').forEach(s => s.value = String(currentBUP));
+        document.getElementById('hero-bup').textContent = currentBUP;
+        renderAll();
+        showToast(`Acuan BUP diubah ke ${currentBUP} tahun.`);
+      });
+    });
+
+    document.querySelectorAll('#senior-filter-pills .filter-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        seniorFilter = btn.dataset.filter;
+        document.querySelectorAll('#senior-filter-pills .filter-pill').forEach(b => {
+          b.classList.remove('bg-navy-900', 'text-white');
+          b.classList.add('bg-slate-100', 'text-slate-700');
+        });
+        btn.classList.add('bg-navy-900', 'text-white');
+        btn.classList.remove('bg-slate-100', 'text-slate-700');
+        renderSeniorTable();
+      });
+    });
+
+    document.getElementById('search-senior').addEventListener('input', renderSeniorTable);
+    document.getElementById('search-all').addEventListener('input', renderAllTable);
+    document.getElementById('filter-status-all').addEventListener('change', renderAllTable);
+
+    function renderAll() {
+      const enriched = employees.map(e => {
+        const age = calcAge(e.dob);
+        const rem = currentBUP - age;
+        return { ...e, age, rem, info: getStatusInfo(rem) };
+      }).sort((a, b) => b.age - a.age || a.name.localeCompare(b.name));
+
+      const seniorList = enriched.filter(e => e.age >= 50);
+      const retiredCount = seniorList.filter(e => e.rem <= 0).length;
+      const soonCount = seniorList.filter(e => e.rem >= 1 && e.rem <= 2).length;
+      const activeSeniorCount = seniorList.filter(e => e.rem > 2).length;
+
+      document.getElementById('kpi-total').textContent = enriched.length;
+      document.getElementById('kpi-retired').textContent = retiredCount;
+      document.getElementById('kpi-soon').textContent = soonCount;
+      document.getElementById('kpi-senior').textContent = activeSeniorCount;
+      document.getElementById('badge-senior-nav').textContent = seniorList.length;
+
+      renderCharts(retiredCount, soonCount, activeSeniorCount, seniorList);
+      renderSeniorTable();
+      renderAllTable();
+      renderCutiSelect();
+      renderCutiTable();
+    }
+
+    function renderCharts(retired, soon, active, seniorList) {
+      const ctx1 = document.getElementById('chartStatus').getContext('2d');
+      if (chartStatus) chartStatus.destroy();
+      chartStatus = new Chart(ctx1, {
+        type: 'doughnut',
+        data: {
+          labels: ['Sudah / Masuk Pensiun', 'Menjelang (1–2 thn)', 'Aktif (50–56 thn)'],
+          datasets: [{
+            data: [retired, soon, active],
+            backgroundColor: ['#e11d48', '#d97706', '#059669'],
+            borderWidth: 0,
+            hoverOffset: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '66%',
+          plugins: { legend: { position: 'bottom', labels: { font: { family: 'Plus Jakarta Sans', size: 12 } } } }
+        }
+      });
+
+      const unitMap = {};
+      seniorList.forEach(e => {
+        const shortUnit = e.unit.length > 26 ? e.unit.slice(0, 24) + '…' : e.unit;
+        unitMap[shortUnit] = (unitMap[shortUnit] || 0) + 1;
+      });
+      const ctx2 = document.getElementById('chartUnit').getContext('2d');
+      if (chartUnit) chartUnit.destroy();
+      chartUnit = new Chart(ctx2, {
+        type: 'bar',
+        data: {
+          labels: Object.keys(unitMap),
+          datasets: [{
+            label: 'Pegawai',
+            data: Object.values(unitMap),
+            backgroundColor: '#16325c',
+            borderRadius: 8
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { beginAtZero: true, ticks: { stepSize: 1 } },
+            y: { ticks: { font: { family: 'Plus Jakarta Sans', size: 11 } } }
+          }
+        }
+      });
+    }
+
+    function renderSeniorTable() {
+      const q = document.getElementById('search-senior').value.toLowerCase();
+      const rows = employees
+        .map(e => {
+          const age = calcAge(e.dob);
+          const rem = currentBUP - age;
+          return { ...e, age, rem, info: getStatusInfo(rem) };
+        })
+        .filter(e => e.age >= 50)
+        .filter(e => seniorFilter === 'all' ? true : e.info.key === seniorFilter)
+        .filter(e => `${e.name} ${e.nip} ${e.unit} ${e.role}`.toLowerCase().includes(q))
+        .sort((a, b) => b.age - a.age || a.name.localeCompare(b.name));
+
+      const tbody = document.getElementById('tbody-senior');
+      const empty = document.getElementById('empty-senior');
+      if (!rows.length) {
+        tbody.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+      tbody.innerHTML = rows.map((e, i) => `
+        <tr class="hover:bg-slate-50/80 transition">
+          <td class="px-4 py-3.5 text-slate-500 font-medium">${i + 1}</td>
+          <td class="px-4 py-3.5">
+            <div class="font-bold text-navy-900">${e.name}</div>
+            <div class="text-xs text-slate-500 font-mono">${e.nip}</div>
+          </td>
+          <td class="px-4 py-3.5">
+            <div class="text-slate-800 font-medium">${e.unit}</div>
+            <div class="text-xs text-slate-500">${e.role}</div>
+          </td>
+          <td class="px-4 py-3.5 text-slate-600 whitespace-nowrap">${formatDateID(e.dob)}</td>
+          <td class="px-4 py-3.5 text-center font-extrabold text-navy-900">${e.age}</td>
+          <td class="px-4 py-3.5 text-center font-bold ${e.rem <= 0 ? 'text-rose-600' : e.rem <= 2 ? 'text-amber-600' : 'text-emerald-600'}">
+            ${e.rem} thn
+          </td>
+          <td class="px-4 py-3.5">
+            <span class="inline-flex px-2.5 py-1 rounded-full text-[11px] font-bold border ${e.info.cls} whitespace-nowrap">
+              ${e.info.label}
+            </span>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function renderAllTable() {
+      const q = document.getElementById('search-all').value.toLowerCase();
+      const st = document.getElementById('filter-status-all').value;
+      const rows = employees
+        .map(e => ({ ...e, age: calcAge(e.dob) }))
+        .filter(e => st === 'all' ? true : e.status === st)
+        .filter(e => `${e.name} ${e.nip} ${e.unit} ${e.role}`.toLowerCase().includes(q))
+        .sort((a, b) => b.age - a.age || a.name.localeCompare(b.name));
+
+      document.getElementById('tbody-all').innerHTML = rows.map(e => `
+        <tr class="hover:bg-slate-50/80">
+          <td class="px-4 py-3 font-semibold text-navy-900">${e.name}</td>
+          <td class="px-4 py-3 font-mono text-xs text-slate-600">${e.nip}</td>
+          <td class="px-4 py-3 text-slate-700">${e.unit}</td>
+          <td class="px-4 py-3 text-slate-600 text-xs">${e.role}</td>
+          <td class="px-4 py-3 text-center">
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700">${e.status}</span>
+          </td>
+          <td class="px-4 py-3 text-center font-bold text-navy-900">${e.age}</td>
+          <td class="px-4 py-3 text-right whitespace-nowrap space-x-2">
+            <button onclick="editEmployee('${e.id}')" class="text-xs font-semibold text-navy-700 hover:underline">Edit</button>
+            <button onclick="deleteEmployee('${e.id}')" class="text-xs font-semibold text-rose-600 hover:underline">Hapus</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function openEmployeeModal(emp = null) {
+      document.getElementById('modal-title').textContent = emp ? 'Edit Data Pegawai' : 'Tambah Pegawai Baru';
+      document.getElementById('emp-id').value = emp ? emp.id : '';
+      document.getElementById('emp-name').value = emp ? emp.name : '';
+      document.getElementById('emp-nip').value = emp ? emp.nip : '';
+      document.getElementById('emp-dob').value = emp ? emp.dob : '';
+      document.getElementById('emp-unit').value = emp ? emp.unit : '';
+      document.getElementById('emp-role').value = emp ? emp.role : '';
+      document.getElementById('emp-status').value = emp ? emp.status : 'Kontrak';
+      updateAgePreview();
+      const modal = document.getElementById('emp-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeEmployeeModal() {
+      const modal = document.getElementById('emp-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function updateAgePreview() {
+      const dob = document.getElementById('emp-dob').value;
+      const el = document.getElementById('age-preview');
+      if (!dob) {
+        el.textContent = 'Pratinjau usia muncul otomatis.';
+        return;
+      }
+      const age = calcAge(dob);
+      const rem = currentBUP - age;
+      el.innerHTML = `Usia: <strong class="mx-1 text-navy-900">${age} thn</strong> &bull; Sisa BUP ${currentBUP}: <strong class="ml-1 ${rem <= 0 ? 'text-rose-600' : 'text-emerald-600'}">${rem} thn</strong>`;
+    }
+
+    document.getElementById('emp-dob').addEventListener('change', updateAgePreview);
+
+    document.getElementById('form-emp').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const id = document.getElementById('emp-id').value;
+      const payload = {
+        id: id || String(Date.now()),
+        name: document.getElementById('emp-name').value.trim(),
+        nip: document.getElementById('emp-nip').value.trim(),
+        dob: document.getElementById('emp-dob').value,
+        unit: document.getElementById('emp-unit').value.trim(),
+        role: document.getElementById('emp-role').value.trim(),
+        status: document.getElementById('emp-status').value
+      };
+      if (id) {
+        employees = employees.map(x => x.id === id ? payload : x);
+        showToast('Data pegawai berhasil diperbarui.');
+      } else {
+        employees.push(payload);
+        showToast('Pegawai baru berhasil ditambahkan.');
+      }
+      saveData();
+      closeEmployeeModal();
+      renderAll();
+    });
+
+    function editEmployee(id) {
+      const emp = employees.find(x => x.id === id);
+      if (emp) openEmployeeModal(emp);
+    }
+
+    function deleteEmployee(id) {
+      if (confirm('Hapus data pegawai ini?')) {
+        employees = employees.filter(x => x.id !== id);
+        saveData();
+        renderAll();
+        showToast('Data pegawai dihapus.');
+      }
+    }
+
+    function renderCutiSelect() {
+      document.getElementById('cuti-emp').innerHTML = employees
+        .map(e => `<option value="${e.name}">${e.name} — ${e.unit}</option>`)
+        .join('');
+    }
+
+    document.getElementById('form-cuti').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const start = document.getElementById('cuti-start').value;
+      const end = document.getElementById('cuti-end').value;
+      const d1 = new Date(start), d2 = new Date(end);
+      const days = Math.max(1, Math.round((d2 - d1) / (1000 * 60 * 60 * 24)) + 1);
+      cutiList.unshift({
+        id: String(Date.now()),
+        name: document.getElementById('cuti-emp').value,
+        type: document.getElementById('cuti-type').value,
+        no: document.getElementById('cuti-no').value.trim(),
+        start, end, days
+      });
+      saveData();
+      e.target.reset();
+      renderCutiTable();
+      showToast('Catatan cuti/tugas disimpan.');
+    });
+
+    function renderCutiTable() {
+      document.getElementById('cuti-count').textContent = `${cutiList.length} catatan`;
+      const tbody = document.getElementById('tbody-cuti');
+      const empty = document.getElementById('empty-cuti');
+      if (!cutiList.length) {
+        tbody.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+      tbody.innerHTML = cutiList.map(c => `
+        <tr class="hover:bg-slate-50">
+          <td class="px-4 py-3 font-semibold text-navy-900">${c.name}</td>
+          <td class="px-4 py-3">
+            <span class="font-medium text-slate-800">${c.type}</span>
+            ${c.no ? `<div class="text-[11px] text-slate-500">${c.no}</div>` : ''}
+          </td>
+          <td class="px-4 py-3 text-slate-600 text-xs whitespace-nowrap">${formatDateID(c.start)} s/d ${formatDateID(c.end)}</td>
+          <td class="px-4 py-3 text-center font-bold text-navy-900">${c.days} hari</td>
+          <td class="px-4 py-3 text-right">
+            <button onclick="deleteCuti('${c.id}')" class="text-xs font-semibold text-rose-600 hover:underline">Hapus</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function deleteCuti(id) {
+      cutiList = cutiList.filter(x => x.id !== id);
+      saveData();
+      renderCutiTable();
+    }
+
+    function exportCSV(mode) {
+      const list = employees
+        .map(e => {
+          const age = calcAge(e.dob);
+          const rem = currentBUP - age;
+          return { ...e, age, rem, statusLabel: getStatusInfo(rem).label };
+        })
+        .filter(e => mode === 'senior' ? e.age >= 50 : true)
+        .sort((a, b) => b.age - a.age);
+
+      const header = ['Nama Lengkap', 'NIP/NIPK', 'Tgl Lahir', 'Unit Kerja', 'Jabatan', 'Status Kerja', 'Usia', `Sisa Pensiun (BUP ${currentBUP})`, 'Keterangan'];
+      const rows = list.map(e => [
+        `"${e.name}"`, `'${e.nip}`, formatDateID(e.dob), `"${e.unit}"`, `"${e.role}"`, e.status, e.age, e.rem, `"${e.statusLabel}"`
+      ].join(','));
+
+      const csv = '﻿' + [header.join(','), ...rows].join('
+');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = mode === 'senior' ? 'SIMPEG_ULM_Usia50_Pensiun.csv' : 'SIMPEG_ULM_Semua_Pegawai.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('File CSV berhasil diunduh.');
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
